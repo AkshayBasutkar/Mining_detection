@@ -1,0 +1,259 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem 3rem;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #1f2937;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-auto-rows: minmax(200px, auto);
+  gap: 1.5rem;
+}
+
+.wizard {
+  grid-column: span 2;
+  border: 1px solid #1f2937;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+}
+
+.wizard__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wizard__progress {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.wizard__step {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #334155;
+  background: transparent;
+  color: #e2e8f0;
+}
+
+.wizard__step--active {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.wizard__body {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wizard__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wizard__panel label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  gap: 0.35rem;
+}
+
+.wizard__panel input,
+.wizard__panel textarea,
+.wizard__panel select {
+  background: #020617;
+  border: 1px solid #1f2937;
+  border-radius: 0.5rem;
+  padding: 0.65rem;
+  color: #e2e8f0;
+}
+
+.wizard__panel input[type="checkbox"] {
+  width: auto;
+  cursor: pointer;
+}
+
+.wizard__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wizard__footer button {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wizard__footer button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wizard__error {
+  color: #f87171;
+}
+
+.upload-block {
+  padding: 1rem;
+  border: 2px dashed #334155;
+  border-radius: 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.upload-block:hover {
+  border-color: #2563eb;
+}
+
+.upload-block input[type="file"] {
+  margin-top: 0.5rem;
+  cursor: pointer;
+}
+
+.upload-summary {
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  background: #1e293b;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.job-meta {
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+.status-panel {
+  border: 1px solid #1f2937;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  background: #111827;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.status-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-panel__badge {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.badge-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-panel__bar {
+  height: 8px;
+  background: #1f2937;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.status-panel__bar-inner {
+  height: 100%;
+  background: #38bdf8;
+  transition: width 0.3s ease;
+}
+
+.status-panel__downloads {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #1f2937;
+}
+
+.status-panel__downloads h4 {
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  color: #94a3b8;
+}
+
+.download-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.download-btn {
+  padding: 0.5rem 1rem;
+  background: #1e40af;
+  color: #e2e8f0;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.download-btn:hover {
+  background: #2563eb;
+}
+
+.download-btn:active {
+  background: #1e3a8a;
+}
+
+.summary-cards {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.summary-card {
+  border: 1px solid #1f2937;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #0f172a;
+}
+
+.results-map {
+  grid-column: span 2;
+  min-height: 360px;
+  border: 1px solid #1f2937;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+@media (max-width: 960px) {
+  .wizard {
+    grid-column: span 1;
+  }
+  .summary-cards,
+  .results-map {
+    grid-column: span 1;
+  }
+}
