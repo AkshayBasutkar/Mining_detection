@@ -6,9 +6,13 @@ import uuid
 from pathlib import Path
 from typing import Dict, Literal, Optional
 
+import geopandas as gpd
+import numpy as np
+import rasterio
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
+from rasterio.mask import mask
 
 from .compare_with_lease import IllegalMiningAnalyzer
 from .config import settings
@@ -45,6 +49,68 @@ def _copy_into_job(job_dir: Path, metadata: Dict, target_name: str) -> Path:
     destination = uploads_dir / target_name
     shutil.copy(metadata["path"], destination)
     return destination
+
+
+def _extract_polygon_elevations(
+    comparison_gdf: gpd.GeoDataFrame, dem_path: Path
+) -> gpd.GeoDataFrame:
+    """Extract elevation values from DEM for each polygon in the GeoDataFrame.
+    
+    Args:
+        comparison_gdf: GeoDataFrame with polygons in EPSG:4326
+        dem_path: Path to DEM GeoTIFF file
+        
+    Returns:
+        GeoDataFrame with elevation_m column added
+    """
+    # Ensure CRS is EPSG:4326 for coordinate matching
+    gdf_4326 = comparison_gdf.to_crs("EPSG:4326") if comparison_gdf.crs != "EPSG:4326" else comparison_gdf
+    
+    elevations = []
+    
+    try:
+        with rasterio.open(dem_path) as dem:
+            for idx, row in gdf_4326.iterrows():
+                geom = row.geometry
+                elevation = 0.0
+                
+                try:
+                    # Extract DEM values for this polygon
+                    out_image, out_transform = mask(dem, [geom], crop=True, nodata=dem.nodata)
+                    
+                    # Calculate mean elevation, excluding nodata values
+                    if out_image.size > 0:
+                        valid_data = out_image[out_image != dem.nodata]
+                        if valid_data.size > 0:
+                            elevation = float(np.nanmean(valid_data))
+                        else:
+                            # If all data is nodata, try using polygon centroid
+                            centroid = geom.centroid
+                            # Sample at centroid
+                            for val in dem.sample([(centroid.x, centroid.y)]):
+                                if val[0] != dem.nodata and not np.isnan(val[0]):
+                                    elevation = float(val[0])
+                                    break
+                except Exception:
+                    # If mask fails, try sampling at centroid
+                    try:
+                        centroid = geom.centroid
+                        for val in dem.sample([(centroid.x, centroid.y)]):
+                            if val[0] != dem.nodata and not np.isnan(val[0]):
+                                elevation = float(val[0])
+                                break
+                    except Exception:
+                        elevation = 0.0
+                
+                elevations.append(round(elevation, 2))
+    except Exception:
+        # If DEM file doesn't exist or can't be opened, set all elevations to 0
+        elevations = [0.0] * len(gdf_4326)
+    
+    # Add elevation column
+    result_gdf = gdf_4326.copy()
+    result_gdf["elevation_m"] = elevations
+    return result_gdf
 
 
 async def _run_analysis(job_id: str, payload: DetectionRequest) -> None:
@@ -136,10 +202,14 @@ async def _run_analysis(job_id: str, payload: DetectionRequest) -> None:
         lease_gdf = analyzer.read_lease(lease_path)
         analysis = analyzer.compare(detection.polygons, lease_gdf, job_dir)
 
+        status.update({"progress": 85, "message": "Extracting elevation data"})
+        # Extract elevation data from DEM for 3D visualization
+        comparison_gdf = analysis.comparison.to_crs("EPSG:4326")
+        comparison_gdf = _extract_polygon_elevations(comparison_gdf, aligned_dem)
+
         status.update({"progress": 90, "message": "Packaging outputs"})
         detection_geojson = detection.polygons.to_crs("EPSG:4326").__geo_interface__
         # Convert comparison GeoDataFrame to GeoJSON FeatureCollection
-        comparison_gdf = analysis.comparison.to_crs("EPSG:4326")
         comparison_geojson = json.loads(comparison_gdf.to_json())
 
         status.update(

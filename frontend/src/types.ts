@@ -33,9 +33,26 @@ export interface JobResults {
   detection_results?: {
     polygons: GeoJSON.FeatureCollection;
   };
-  comparison_results?: Array<Record<string, unknown>>;
+  comparison_results?: Array<Record<string, unknown>> | GeoJSON.FeatureCollection;
   summary_statistics?: Record<string, number>;
   export_files?: Record<string, string>;
+}
+
+// Extended GeoJSON Feature properties for mining detection results
+export interface MiningFeatureProperties {
+  mining_id?: string;
+  total_area_ha?: number;
+  inside_area_ha?: number;
+  outside_area_ha?: number;
+  overlap_pct?: number;
+  status?: "legal" | "mixed" | "illegal" | "unknown";
+  confidence?: number;
+  elevation_m?: number;
+  overlapping_leases?: Array<{
+    lease_id: string;
+    lease_name: string;
+    overlap_area_ha: number;
+  }>;
 }
 
 export interface WizardStep {

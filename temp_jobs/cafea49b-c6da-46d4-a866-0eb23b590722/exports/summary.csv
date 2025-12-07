@@ -1,0 +1,8 @@
+mining_id,total_area_ha,inside_area_ha,outside_area_ha,overlap_pct,status,confidence,overlapping_leases
+mining_1,7.187,7.187,0.0,100.0,legal,0.85,"[{'lease_id': 'lease', 'lease_name': 'lease', 'overlap_area_ha': 6.815}]"
+mining_2,1.213,1.213,0.0,100.0,legal,0.85,"[{'lease_id': 'lease', 'lease_name': 'lease', 'overlap_area_ha': 1.213}]"
+mining_3,1.234,1.234,0.0,100.0,legal,0.85,"[{'lease_id': 'lease', 'lease_name': 'lease', 'overlap_area_ha': 1.234}]"
+mining_4,1.077,1.077,0.0,100.0,legal,0.85,"[{'lease_id': 'lease', 'lease_name': 'lease', 'overlap_area_ha': 1.077}]"
+mining_5,121.567,121.567,0.0,100.0,legal,0.95,"[{'lease_id': 'lease', 'lease_name': 'lease', 'overlap_area_ha': 121.267}]"
+mining_6,62.984,62.984,0.0,100.0,legal,0.95,"[{'lease_id': 'lease', 'lease_name': 'lease', 'overlap_area_ha': 62.467}]"
+mining_7,14.143,14.143,0.0,100.0,legal,0.95,"[{'lease_id': 'lease', 'lease_name': 'lease', 'overlap_area_ha': 13.669}]"

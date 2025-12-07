@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 
 import { fetchLeases } from "./api/client";
 import { ResultsMap } from "./components/ResultsMap";
@@ -10,8 +10,12 @@ import { useJobStatus } from "./hooks/useJobStatus";
 import type { JobResults } from "./types";
 import "./App.css";
 
+// Lazy load 3D component to avoid blocking initial app load
+const Results3D = lazy(() => import("./components/Results3D").then(module => ({ default: module.Results3D })));
+
 function App() {
   const [jobId, setJobId] = useState<string>();
+  const [viewMode, setViewMode] = useState<"2d" | "3d">("2d");
   const {
     data: job,
     isFetching,
@@ -60,8 +64,24 @@ function App() {
           <h1>Illegal Mining Detection</h1>
           <p>Upload → Detect → Compare → Report</p>
         </div>
-        <div className="job-meta">
-          <p>Current Job: {jobId ?? "—"}</p>
+        <div className="header-right">
+          <div className="view-toggle">
+            <button
+              className={viewMode === "2d" ? "active" : ""}
+              onClick={() => setViewMode("2d")}
+            >
+              2D Map
+            </button>
+            <button
+              className={viewMode === "3d" ? "active" : ""}
+              onClick={() => setViewMode("3d")}
+            >
+              3D View
+            </button>
+          </div>
+          <div className="job-meta">
+            <p>Current Job: {jobId ?? "—"}</p>
+          </div>
         </div>
       </header>
 
@@ -69,7 +89,13 @@ function App() {
         <UploadWizard onJobCreated={(id) => setJobId(id)} />
         <StatusPanel job={job} isLoading={isFetching} onRefresh={() => void refetchJob()} />
         <SummaryCards stats={stats ?? undefined} />
-        <ResultsMap leases={leases} detections={detections} />
+        {viewMode === "2d" ? (
+          <ResultsMap leases={leases} detections={detections} />
+        ) : (
+          <Suspense fallback={<div style={{ gridColumn: "span 2", minHeight: "600px", display: "flex", alignItems: "center", justifyContent: "center" }}>Loading 3D viewer...</div>}>
+            <Results3D leases={leases} detections={detections} />
+          </Suspense>
+        )}
       </main>
     </div>
   );
